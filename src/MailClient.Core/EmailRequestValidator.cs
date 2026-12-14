@@ -1,4 +1,4 @@
-using System.Net.Mail;
+using MimeKit;
 
 namespace MailClient.Core;
 
@@ -66,7 +66,7 @@ public static class EmailRequestValidator
         }
 
         string trimmed = value.Trim();
-        return MailAddress.TryCreate(trimmed, out MailAddress? parsed)
+        return MailboxAddress.TryParse(trimmed, out MailboxAddress? parsed)
                && string.Equals(parsed.Address, trimmed, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -78,15 +78,46 @@ public static class EmailRequestValidator
         }
 
         long totalBytes = 0;
+        var seenFullPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (string rawPath in attachmentPaths)
         {
-            if (string.IsNullOrWhiteSpace(rawPath) || !File.Exists(rawPath))
+            if (string.IsNullOrWhiteSpace(rawPath))
+            {
+                errors.Add("Đường dẫn tệp đính kèm không được để trống.");
+                continue;
+            }
+
+            if (rawPath.StartsWith(@"\\", StringComparison.Ordinal) ||
+                (Uri.TryCreate(rawPath, UriKind.Absolute, out Uri? uri) && uri.IsUnc))
+            {
+                errors.Add($"Không chấp nhận đường dẫn mạng (UNC/device): {rawPath}");
+                continue;
+            }
+
+            string fullPath;
+            try
+            {
+                fullPath = Path.GetFullPath(rawPath);
+            }
+            catch (Exception)
+            {
+                errors.Add($"Đường dẫn tệp đính kèm không hợp lệ: {rawPath}");
+                continue;
+            }
+
+            if (!seenFullPaths.Add(fullPath))
+            {
+                continue;
+            }
+
+            if (!File.Exists(fullPath))
             {
                 errors.Add($"Tệp đính kèm không tồn tại: {rawPath}");
                 continue;
             }
 
-            totalBytes += new FileInfo(rawPath).Length;
+            totalBytes = checked(totalBytes + new FileInfo(fullPath).Length);
         }
 
         if (totalBytes > MaxTotalAttachmentBytes)

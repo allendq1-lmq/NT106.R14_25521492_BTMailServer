@@ -14,6 +14,15 @@ public class EmailRequestValidatorTests
             AttachmentPaths: attachments);
 
     [Fact]
+    public void Validate_NullRequest_ReturnsInvalid()
+    {
+        var result = EmailRequestValidator.Validate(null);
+
+        Assert.False(result.IsValid);
+        Assert.NotEmpty(result.Errors);
+    }
+
+    [Fact]
     public void Validate_ValidRequestWithoutAttachments_ReturnsValid()
     {
         var result = EmailRequestValidator.Validate(CreateValidRequest());
@@ -44,6 +53,17 @@ public class EmailRequestValidatorTests
         Assert.NotEmpty(result.Errors);
     }
 
+    [Fact]
+    public void Validate_EmptySmtpHost_ReturnsInvalid()
+    {
+        var request = CreateValidRequest() with { SmtpHost = "   " };
+
+        var result = EmailRequestValidator.Validate(request);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.Contains("SMTP", StringComparison.OrdinalIgnoreCase));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
@@ -58,6 +78,19 @@ public class EmailRequestValidatorTests
         Assert.Contains(result.Errors, e => e.Contains("cổng", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Theory]
+    [InlineData(@"\\attacker-server\share\payload.txt")]
+    [InlineData(@"\\?\C:\Windows\System32\drivers\etc\hosts")]
+    public void Validate_UncOrDeviceAttachmentPath_ReturnsInvalid(string uncPath)
+    {
+        var request = CreateValidRequest([uncPath]);
+
+        var result = EmailRequestValidator.Validate(request);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.Contains("mạng", StringComparison.OrdinalIgnoreCase));
+    }
+
     [Fact]
     public void Validate_MissingAttachmentFile_ReturnsInvalid()
     {
@@ -68,6 +101,30 @@ public class EmailRequestValidatorTests
 
         Assert.False(result.IsValid);
         Assert.Contains(result.Errors, e => e.Contains("tồn tại", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Validate_AttachmentExceedsMaxTotalBytes_ReturnsInvalid()
+    {
+        var tempFile = Path.Combine(Path.GetTempPath(), $"nt106-oversize-{Guid.NewGuid():N}.bin");
+        using (var fs = new FileStream(tempFile, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            fs.SetLength(EmailRequestValidator.MaxTotalAttachmentBytes + 1);
+        }
+
+        try
+        {
+            var request = CreateValidRequest([tempFile]);
+
+            var result = EmailRequestValidator.Validate(request);
+
+            Assert.False(result.IsValid);
+            Assert.Contains(result.Errors, e => e.Contains("25 MB", StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            File.Delete(tempFile);
+        }
     }
 
     [Fact]
@@ -88,5 +145,17 @@ public class EmailRequestValidatorTests
         {
             File.Delete(tempFile);
         }
+    }
+
+    [Fact]
+    public void EmailRequest_ToString_DoesNotExposeAppPassword()
+    {
+        const string secret = "super-secret-value-1234";
+        var request = CreateValidRequest() with { AppPassword = secret };
+
+        string text = request.ToString();
+
+        Assert.DoesNotContain(secret, text, StringComparison.Ordinal);
+        Assert.Contains("[REDACTED]", text, StringComparison.Ordinal);
     }
 }

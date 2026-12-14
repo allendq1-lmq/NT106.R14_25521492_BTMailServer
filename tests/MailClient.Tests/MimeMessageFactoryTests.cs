@@ -17,7 +17,7 @@ public class MimeMessageFactoryTests
             Body: "Xin chào Cô và các bạn,\nĐây là nội dung tiếng Việt: ă â đ ê ô ơ ư.",
             SenderDisplayName: "Lê Minh Quân");
 
-        MimeMessage message = MimeMessageFactory.Create(request);
+        using MimeMessage message = MimeMessageFactory.Create(request);
 
         using var ms = new MemoryStream();
         message.WriteTo(ms);
@@ -26,7 +26,7 @@ public class MimeMessageFactoryTests
         Assert.Contains("=?utf-8?", rawMime, StringComparison.OrdinalIgnoreCase);
 
         ms.Position = 0;
-        var parsed = MimeMessage.Load(ms);
+        using var parsed = MimeMessage.Load(ms);
         Assert.Equal(request.Subject, parsed.Subject);
         Assert.Equal(
             request.Body.ReplaceLineEndings("\n").TrimEnd('\n'),
@@ -52,7 +52,7 @@ public class MimeMessageFactoryTests
                 Body: "Thư có 2 tệp đính kèm.",
                 AttachmentPaths: [file1, file2]);
 
-            MimeMessage message = MimeMessageFactory.Create(request);
+            using MimeMessage message = MimeMessageFactory.Create(request);
 
             var attachments = message.Attachments.OfType<MimePart>().ToList();
             Assert.Equal(2, attachments.Count);
