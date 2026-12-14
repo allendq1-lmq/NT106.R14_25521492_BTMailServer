@@ -1,4 +1,3 @@
-using System.Drawing.Imaging;
 using MailClient.Core;
 
 namespace MailClient.WinForms;
@@ -7,6 +6,7 @@ public sealed partial class MainForm : Form
 {
     private readonly EmailSenderService _emailService;
     private readonly List<string> _attachmentPaths = [];
+    private CancellationTokenSource? _sendCts;
 
     public MainForm() : this(new EmailSenderService())
     {
@@ -18,24 +18,27 @@ public sealed partial class MainForm : Form
         InitializeComponent();
     }
 
-    private async void MainForm_Load(object? sender, EventArgs e)
+    private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
     {
-        ApplyRuntimeEnvironmentPrefill();
-
-        if (string.Equals(Environment.GetEnvironmentVariable("MAILCLIENT_AUTOSEND"), "1", StringComparison.Ordinal))
-        {
-            await SendCurrentEmailAsync(autoCaptureAndClose: true);
-        }
+        _sendCts?.Cancel();
+        _sendCts?.Dispose();
+        _sendCts = null;
     }
 
     private void btnAddAttachment_Click(object? sender, EventArgs e)
     {
-        if (openFileDialogAttachments.ShowDialog(this) != DialogResult.OK)
+        using var dialog = new OpenFileDialog
+        {
+            Multiselect = true,
+            Title = "Chọn tệp đính kèm gửi qua email"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
         }
 
-        AddAttachmentFiles(openFileDialogAttachments.FileNames);
+        AddAttachmentFiles(dialog.FileNames);
     }
 
     private void btnRemoveAttachment_Click(object? sender, EventArgs e)
@@ -58,12 +61,33 @@ public sealed partial class MainForm : Form
 
     private async void btnSend_Click(object? sender, EventArgs e)
     {
-        await SendCurrentEmailAsync(autoCaptureAndClose: false);
+        try
+        {
+            await SendCurrentEmailAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Form đang đóng hoặc thao tác đã bị hủy.
+        }
+        catch (Exception ex)
+        {
+            if (!IsDisposed)
+            {
+                SetStatus($"Lỗi không mong muốn: {ex.Message}", Color.FromArgb(185, 28, 28));
+                MessageBox.Show(this, ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
     }
 
-    public async Task SendCurrentEmailAsync(bool autoCaptureAndClose)
+    public async Task SendCurrentEmailAsync()
     {
+        txtProtocolLog.Clear();
         SetSendingState(isSending: true, "Đang kết nối SMTP và gửi email...", Color.FromArgb(14, 116, 144));
+
+        _sendCts?.Cancel();
+        _sendCts?.Dispose();
+        _sendCts = new CancellationTokenSource();
+        CancellationToken cancellationToken = _sendCts.Token;
 
         var request = new EmailRequest(
             FromEmail: txtFromEmail.Text,
@@ -73,77 +97,40 @@ public sealed partial class MainForm : Form
             Body: txtBody.Text,
             AttachmentPaths: _attachmentPaths.ToArray(),
             SmtpHost: txtSmtpHost.Text,
-            SmtpPort: (int)numSmtpPort.Value,
-            SenderDisplayName: "Lê Minh Quân");
+            SmtpPort: (int)numSmtpPort.Value);
 
         try
         {
-            EmailSendResult result = await _emailService.SendEmailAsync(request);
+            EmailSendResult result = await _emailService.SendEmailAsync(request, cancellationToken);
+            if (IsDisposed)
+            {
+                return;
+            }
+
+            txtProtocolLog.Text = result.ProtocolLog;
+
             if (result.Success)
             {
-                txtProtocolLog.Text = result.ProtocolLog;
                 SetStatus("Gửi email thành công (250 OK)!", Color.FromArgb(21, 128, 61));
-
-                if (autoCaptureAndClose)
-                {
-                    await CaptureWindowIfRequestedAsync();
-                    Close();
-                }
-                else
-                {
-                    MessageBox.Show(
-                        this,
-                        $"Đã gửi email thành công tới {txtToEmail.Text.Trim()}!",
-                        "Thành công",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
-                }
+                MessageBox.Show(
+                    this,
+                    $"Đã gửi email thành công tới {txtToEmail.Text.Trim()}!",
+                    "Thành công",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
             else
             {
-                SetStatus("Dữ liệu chưa hợp lệ.", Color.FromArgb(185, 28, 28));
-                if (!autoCaptureAndClose)
-                {
-                    MessageBox.Show(this, result.Message, "Thiếu hoặc sai thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            SetStatus($"Gửi thất bại: {ex.Message}", Color.FromArgb(185, 28, 28));
-            if (!autoCaptureAndClose)
-            {
-                MessageBox.Show(this, $"Không thể gửi email:\n{ex.Message}", "Lỗi SMTP", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SetStatus($"Gửi thất bại: {result.Message}", Color.FromArgb(185, 28, 28));
+                MessageBox.Show(this, result.Message, "Không thể gửi email", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
         finally
         {
-            SetSendingState(isSending: false);
-        }
-    }
-
-    private void ApplyRuntimeEnvironmentPrefill()
-    {
-        SetTextFromEnv("MAILCLIENT_FROM", txtFromEmail);
-        SetTextFromEnv("MAILCLIENT_APP_PASSWORD", txtAppPassword);
-        SetTextFromEnv("MAILCLIENT_TO", txtToEmail);
-        SetTextFromEnv("MAILCLIENT_SUBJECT", txtSubject);
-        SetTextFromEnv("MAILCLIENT_BODY", txtBody);
-
-        string? attachmentsEnv = Environment.GetEnvironmentVariable("MAILCLIENT_ATTACHMENTS");
-        if (!string.IsNullOrWhiteSpace(attachmentsEnv))
-        {
-            string[] files = attachmentsEnv.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            AddAttachmentFiles(files);
-        }
-    }
-
-    private static void SetTextFromEnv(string envName, TextBox target)
-    {
-        string? value = Environment.GetEnvironmentVariable(envName);
-        if (!string.IsNullOrEmpty(value))
-        {
-            target.Text = value;
+            if (!IsDisposed)
+            {
+                SetSendingState(isSending: false);
+            }
         }
     }
 
@@ -151,15 +138,21 @@ public sealed partial class MainForm : Form
     {
         foreach (string path in paths)
         {
-            if (string.IsNullOrWhiteSpace(path) || _attachmentPaths.Contains(path, StringComparer.OrdinalIgnoreCase))
+            if (string.IsNullOrWhiteSpace(path))
             {
                 continue;
             }
 
-            _attachmentPaths.Add(path);
-            string display = File.Exists(path)
-                ? $"{Path.GetFileName(path)} ({FormatSize(new FileInfo(path).Length)}) — {path}"
-                : path;
+            string fullPath = Path.GetFullPath(path);
+            if (_attachmentPaths.Contains(fullPath, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            _attachmentPaths.Add(fullPath);
+            string display = File.Exists(fullPath)
+                ? $"{Path.GetFileName(fullPath)} ({FormatSize(new FileInfo(fullPath).Length)}) — {fullPath}"
+                : fullPath;
             lstAttachments.Items.Add(display);
         }
     }
@@ -186,35 +179,5 @@ public sealed partial class MainForm : Form
     {
         lblStatus.Text = text;
         lblStatus.ForeColor = color;
-    }
-
-    private async Task CaptureWindowIfRequestedAsync()
-    {
-        string? screenshotPath = Environment.GetEnvironmentVariable("MAILCLIENT_SCREENSHOT_PATH");
-        if (string.IsNullOrWhiteSpace(screenshotPath))
-        {
-            return;
-        }
-
-        string? dir = Path.GetDirectoryName(screenshotPath);
-        if (!string.IsNullOrWhiteSpace(dir))
-        {
-            Directory.CreateDirectory(dir);
-        }
-
-        // Scroll log to the end so MAIL FROM / RCPT TO / DATA / 250 OK are visible in the screenshot
-        if (txtProtocolLog.TextLength > 0)
-        {
-            txtProtocolLog.SelectionStart = txtProtocolLog.TextLength;
-            txtProtocolLog.ScrollToCaret();
-        }
-
-        Refresh();
-        Application.DoEvents();
-        await Task.Delay(350);
-
-        using var bitmap = new Bitmap(Width, Height);
-        DrawToBitmap(bitmap, new Rectangle(0, 0, Width, Height));
-        bitmap.Save(screenshotPath, ImageFormat.Png);
     }
 }

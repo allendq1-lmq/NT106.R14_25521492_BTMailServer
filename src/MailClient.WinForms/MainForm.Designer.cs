@@ -17,7 +17,7 @@ partial class MainForm
     private Label lblFromEmail = null!;
     private TextBox txtFromEmail = null!;
     private Label lblAppPassword = null!;
-    private Panel passwordPanel = null!;
+    private TableLayoutPanel passwordPanel = null!;
     private TextBox txtAppPassword = null!;
     private Label lblAppPasswordHint = null!;
     private Label lblToEmail = null!;
@@ -38,7 +38,6 @@ partial class MainForm
     private Label lblStatus = null!;
     private Label lblProtocolLog = null!;
     private TextBox txtProtocolLog = null!;
-    private OpenFileDialog openFileDialogAttachments = null!;
 
     protected override void Dispose(bool disposing)
     {
@@ -65,7 +64,7 @@ partial class MainForm
         this.lblFromEmail = new System.Windows.Forms.Label();
         this.txtFromEmail = new System.Windows.Forms.TextBox();
         this.lblAppPassword = new System.Windows.Forms.Label();
-        this.passwordPanel = new System.Windows.Forms.Panel();
+        this.passwordPanel = new System.Windows.Forms.TableLayoutPanel();
         this.lblAppPasswordHint = new System.Windows.Forms.Label();
         this.txtAppPassword = new System.Windows.Forms.TextBox();
         this.lblToEmail = new System.Windows.Forms.Label();
@@ -86,7 +85,6 @@ partial class MainForm
         this.lblStatus = new System.Windows.Forms.Label();
         this.lblProtocolLog = new System.Windows.Forms.Label();
         this.txtProtocolLog = new System.Windows.Forms.TextBox();
-        this.openFileDialogAttachments = new System.Windows.Forms.OpenFileDialog();
         this.rootLayout.SuspendLayout();
         this.headerPanel.SuspendLayout();
         this.formGrid.SuspendLayout();
@@ -109,18 +107,20 @@ partial class MainForm
         this.rootLayout.Name = "rootLayout";
         this.rootLayout.Padding = new System.Windows.Forms.Padding(14);
         this.rootLayout.RowCount = 2;
-        this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
+        this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         this.rootLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
         this.rootLayout.Size = new System.Drawing.Size(960, 780);
         this.rootLayout.TabIndex = 0;
         // 
         // headerPanel
         // 
+        this.headerPanel.AutoSize = true;
         this.headerPanel.BackColor = System.Drawing.Color.FromArgb(15, 76, 80);
         this.headerPanel.Controls.Add(this.lblHeaderSubtitle);
         this.headerPanel.Controls.Add(this.lblHeaderTitle);
         this.headerPanel.Dock = System.Windows.Forms.DockStyle.Fill;
         this.headerPanel.Location = new System.Drawing.Point(17, 17);
+        this.headerPanel.MinimumSize = new System.Drawing.Size(0, 62);
         this.headerPanel.Name = "headerPanel";
         this.headerPanel.Padding = new System.Windows.Forms.Padding(14, 10, 14, 10);
         this.headerPanel.Size = new System.Drawing.Size(926, 62);
@@ -151,7 +151,7 @@ partial class MainForm
         // formGrid
         // 
         this.formGrid.ColumnCount = 2;
-        this.formGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 165F));
+        this.formGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
         this.formGrid.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
         this.formGrid.Controls.Add(this.lblSmtpHost, 0, 0);
         this.formGrid.Controls.Add(this.smtpPanel, 1, 0);
@@ -181,7 +181,7 @@ partial class MainForm
         this.formGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         this.formGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         this.formGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 45F));
-        this.formGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 110F));
+        this.formGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         this.formGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         this.formGrid.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 55F));
         this.formGrid.Size = new System.Drawing.Size(926, 678);
@@ -193,6 +193,7 @@ partial class MainForm
         this.lblSmtpHost.AutoSize = true;
         this.lblSmtpHost.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblSmtpHost.Location = new System.Drawing.Point(3, 18);
+        this.lblSmtpHost.Margin = new System.Windows.Forms.Padding(3, 0, 12, 0);
         this.lblSmtpHost.Name = "lblSmtpHost";
         this.lblSmtpHost.Size = new System.Drawing.Size(113, 17);
         this.lblSmtpHost.TabIndex = 0;
@@ -246,6 +247,7 @@ partial class MainForm
         this.lblFromEmail.AutoSize = true;
         this.lblFromEmail.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblFromEmail.Location = new System.Drawing.Point(3, 52);
+        this.lblFromEmail.Margin = new System.Windows.Forms.Padding(3, 0, 12, 0);
         this.lblFromEmail.Name = "lblFromEmail";
         this.lblFromEmail.Size = new System.Drawing.Size(124, 17);
         this.lblFromEmail.TabIndex = 2;
@@ -266,6 +268,7 @@ partial class MainForm
         this.lblAppPassword.AutoSize = true;
         this.lblAppPassword.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblAppPassword.Location = new System.Drawing.Point(3, 93);
+        this.lblAppPassword.Margin = new System.Windows.Forms.Padding(3, 0, 12, 0);
         this.lblAppPassword.Name = "lblAppPassword";
         this.lblAppPassword.Size = new System.Drawing.Size(113, 17);
         this.lblAppPassword.TabIndex = 4;
@@ -274,34 +277,42 @@ partial class MainForm
         // passwordPanel
         // 
         this.passwordPanel.AutoSize = true;
-        this.passwordPanel.Controls.Add(this.lblAppPasswordHint);
-        this.passwordPanel.Controls.Add(this.txtAppPassword);
+        this.passwordPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+        this.passwordPanel.ColumnCount = 1;
+        this.passwordPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+        this.passwordPanel.Controls.Add(this.txtAppPassword, 0, 0);
+        this.passwordPanel.Controls.Add(this.lblAppPasswordHint, 0, 1);
         this.passwordPanel.Dock = System.Windows.Forms.DockStyle.Fill;
         this.passwordPanel.Location = new System.Drawing.Point(168, 79);
+        this.passwordPanel.Margin = new System.Windows.Forms.Padding(0);
         this.passwordPanel.Name = "passwordPanel";
+        this.passwordPanel.RowCount = 2;
+        this.passwordPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
+        this.passwordPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.AutoSize));
         this.passwordPanel.Size = new System.Drawing.Size(755, 45);
         this.passwordPanel.TabIndex = 5;
+        // 
+        // txtAppPassword
+        // 
+        this.txtAppPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+        this.txtAppPassword.Location = new System.Drawing.Point(3, 3);
+        this.txtAppPassword.Name = "txtAppPassword";
+        this.txtAppPassword.PlaceholderText = "Nhập 16 ký tự App Password";
+        this.txtAppPassword.Size = new System.Drawing.Size(749, 25);
+        this.txtAppPassword.TabIndex = 0;
+        this.txtAppPassword.UseSystemPasswordChar = true;
         // 
         // lblAppPasswordHint
         // 
         this.lblAppPasswordHint.AutoSize = true;
         this.lblAppPasswordHint.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Italic);
         this.lblAppPasswordHint.ForeColor = System.Drawing.Color.DimGray;
-        this.lblAppPasswordHint.Location = new System.Drawing.Point(0, 29);
+        this.lblAppPasswordHint.Location = new System.Drawing.Point(3, 31);
+        this.lblAppPasswordHint.Margin = new System.Windows.Forms.Padding(3, 0, 3, 2);
         this.lblAppPasswordHint.Name = "lblAppPasswordHint";
         this.lblAppPasswordHint.Size = new System.Drawing.Size(447, 13);
         this.lblAppPasswordHint.TabIndex = 1;
         this.lblAppPasswordHint.Text = "Dùng App Password tạo tại myaccount.google.com/apppasswords (không dùng mật khẩu chính).";
-        // 
-        // txtAppPassword
-        // 
-        this.txtAppPassword.Dock = System.Windows.Forms.DockStyle.Top;
-        this.txtAppPassword.Location = new System.Drawing.Point(0, 0);
-        this.txtAppPassword.Name = "txtAppPassword";
-        this.txtAppPassword.PlaceholderText = "Nhập 16 ký tự App Password";
-        this.txtAppPassword.Size = new System.Drawing.Size(755, 25);
-        this.txtAppPassword.TabIndex = 0;
-        this.txtAppPassword.UseSystemPasswordChar = true;
         // 
         // lblToEmail
         // 
@@ -309,6 +320,7 @@ partial class MainForm
         this.lblToEmail.AutoSize = true;
         this.lblToEmail.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblToEmail.Location = new System.Drawing.Point(3, 134);
+        this.lblToEmail.Margin = new System.Windows.Forms.Padding(3, 0, 12, 0);
         this.lblToEmail.Name = "lblToEmail";
         this.lblToEmail.Size = new System.Drawing.Size(119, 17);
         this.lblToEmail.TabIndex = 6;
@@ -329,6 +341,7 @@ partial class MainForm
         this.lblSubject.AutoSize = true;
         this.lblSubject.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblSubject.Location = new System.Drawing.Point(3, 165);
+        this.lblSubject.Margin = new System.Windows.Forms.Padding(3, 0, 12, 0);
         this.lblSubject.Name = "lblSubject";
         this.lblSubject.Size = new System.Drawing.Size(128, 17);
         this.lblSubject.TabIndex = 8;
@@ -349,7 +362,7 @@ partial class MainForm
         this.lblBody.AutoSize = true;
         this.lblBody.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblBody.Location = new System.Drawing.Point(3, 195);
-        this.lblBody.Margin = new System.Windows.Forms.Padding(3, 6, 3, 0);
+        this.lblBody.Margin = new System.Windows.Forms.Padding(3, 6, 12, 0);
         this.lblBody.Name = "lblBody";
         this.lblBody.Size = new System.Drawing.Size(123, 17);
         this.lblBody.TabIndex = 10;
@@ -372,7 +385,7 @@ partial class MainForm
         this.lblAttachments.AutoSize = true;
         this.lblAttachments.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblAttachments.Location = new System.Drawing.Point(3, 347);
-        this.lblAttachments.Margin = new System.Windows.Forms.Padding(3, 6, 3, 0);
+        this.lblAttachments.Margin = new System.Windows.Forms.Padding(3, 6, 12, 0);
         this.lblAttachments.Name = "lblAttachments";
         this.lblAttachments.Size = new System.Drawing.Size(108, 17);
         this.lblAttachments.TabIndex = 12;
@@ -380,9 +393,11 @@ partial class MainForm
         // 
         // attachmentPanel
         // 
+        this.attachmentPanel.AutoSize = true;
+        this.attachmentPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
         this.attachmentPanel.ColumnCount = 2;
         this.attachmentPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-        this.attachmentPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 140F));
+        this.attachmentPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.AutoSize));
         this.attachmentPanel.Controls.Add(this.lstAttachments, 0, 0);
         this.attachmentPanel.Controls.Add(this.attachmentButtonsPanel, 1, 0);
         this.attachmentPanel.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -400,12 +415,15 @@ partial class MainForm
         this.lstAttachments.ItemHeight = 17;
         this.lstAttachments.Location = new System.Drawing.Point(0, 0);
         this.lstAttachments.Margin = new System.Windows.Forms.Padding(0, 0, 8, 0);
+        this.lstAttachments.MinimumSize = new System.Drawing.Size(0, 102);
         this.lstAttachments.Name = "lstAttachments";
         this.lstAttachments.Size = new System.Drawing.Size(607, 104);
         this.lstAttachments.TabIndex = 0;
         // 
         // attachmentButtonsPanel
         // 
+        this.attachmentButtonsPanel.AutoSize = true;
+        this.attachmentButtonsPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
         this.attachmentButtonsPanel.Controls.Add(this.btnAddAttachment);
         this.attachmentButtonsPanel.Controls.Add(this.btnRemoveAttachment);
         this.attachmentButtonsPanel.Controls.Add(this.btnClearAttachments);
@@ -416,6 +434,7 @@ partial class MainForm
         this.attachmentButtonsPanel.Name = "attachmentButtonsPanel";
         this.attachmentButtonsPanel.Size = new System.Drawing.Size(140, 104);
         this.attachmentButtonsPanel.TabIndex = 1;
+        this.attachmentButtonsPanel.WrapContents = false;
         // 
         // btnAddAttachment
         // 
@@ -495,7 +514,7 @@ partial class MainForm
         this.lblProtocolLog.AutoSize = true;
         this.lblProtocolLog.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         this.lblProtocolLog.Location = new System.Drawing.Point(3, 507);
-        this.lblProtocolLog.Margin = new System.Windows.Forms.Padding(3, 6, 3, 0);
+        this.lblProtocolLog.Margin = new System.Windows.Forms.Padding(3, 6, 12, 0);
         this.lblProtocolLog.Name = "lblProtocolLog";
         this.lblProtocolLog.Size = new System.Drawing.Size(147, 34);
         this.lblProtocolLog.TabIndex = 15;
@@ -516,11 +535,6 @@ partial class MainForm
         this.txtProtocolLog.TabIndex = 16;
         this.txtProtocolLog.WordWrap = false;
         // 
-        // openFileDialogAttachments
-        // 
-        this.openFileDialogAttachments.Multiselect = true;
-        this.openFileDialogAttachments.Title = "Chọn tệp đính kèm gửi qua email";
-        // 
         // MainForm
         // 
         this.AcceptButton = this.btnSend;
@@ -534,8 +548,9 @@ partial class MainForm
         this.Name = "MainForm";
         this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
         this.Text = "NT106.R14 — Gmail SMTP Client (25521492 - Lê Minh Quân)";
-        this.Load += new System.EventHandler(this.MainForm_Load);
+        this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
         this.rootLayout.ResumeLayout(false);
+        this.rootLayout.PerformLayout();
         this.headerPanel.ResumeLayout(false);
         this.headerPanel.PerformLayout();
         this.formGrid.ResumeLayout(false);
@@ -546,6 +561,7 @@ partial class MainForm
         this.passwordPanel.ResumeLayout(false);
         this.passwordPanel.PerformLayout();
         this.attachmentPanel.ResumeLayout(false);
+        this.attachmentPanel.PerformLayout();
         this.attachmentButtonsPanel.ResumeLayout(false);
         this.actionPanel.ResumeLayout(false);
         this.actionPanel.PerformLayout();
