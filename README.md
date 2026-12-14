@@ -12,7 +12,7 @@ NT106_MailClient.sln
 │   ├── MailClient.Core/        # Lớp nghiệp vụ: Validation, MimeMessageFactory (UTF-8 / RFC 2047), MailKitSmtpTransport, ProtocolLogRedactor
 │   └── MailClient.WinForms/    # Giao diện Windows Forms gửi email tiếng Việt & đính kèm nhiều tệp
 └── tests/
-    └── MailClient.Tests/       # Bộ kiểm thử đơn vị xUnit (18 test cases)
+    └── MailClient.Tests/       # Bộ kiểm thử đơn vị xUnit (29 test cases)
 ```
 
 ## Tính năng chính
